@@ -50,7 +50,7 @@ jobs:
           docker run -d --name oracle -p 1521:1521 -e ORACLE_PASSWORD=ci-sys-only \
             -v "$PWD/db/ci:/container-entrypoint-initdb.d:ro" gvenzl/oracle-free:23-slim-faststart
           for i in $(seq 1 120); do
-            [ "$(docker inspect -f '{{.State.Health.Status}}' oracle)" = healthy ] && exit 0
+            docker exec oracle bash -c "echo 'select 1 from dual;' | sqlplus -L -s $OWNER/ci-owner-only@//localhost/FREEPDB1" 2>/dev/null | grep -qE "^[[:space:]]*1$" && exit 0
             sleep 5
           done
           docker logs oracle | tail -30
