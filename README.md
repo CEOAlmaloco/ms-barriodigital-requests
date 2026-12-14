@@ -774,3 +774,7 @@ registrados desde los workers. Esta comprobación no valida Oracle ni el desplie
 ## Qué sigue
 
 - Recuperación durable de los comandos de RabbitMQ: el outbox de EP3-31 cubre solo los eventos de Kafka.
+
+## Identidad firmada entre servicios (EP3.5-07)
+
+Todo, salvo `/actuator/health`, exige `Authorization: Bearer` emitido por el BFF con audiencia `:` (`ServiceIdentityFilter`). Sin token válido responde 401 y no se lee ningún `X-User-*`; con token válido esos headers salen del claim, no de la red. Un token emitido para otro servicio no sirve. Las claves se leen de `BFF_JWKS_URL` (por defecto `http://bff:8080/internal/jwks.json`) y se refrescan al ver un `kid` nuevo, así una rotación no corta el servicio. Solo local: `EDGE_IDENTITY_REQUIRED=false`.
