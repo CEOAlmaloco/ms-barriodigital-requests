@@ -27,3 +27,48 @@ jobs:
         run: |
           chmod +x ./mvnw
           ./mvnw -B -q test
+
+  # EP3.5-06: aplica las migraciones Flyway a un Oracle de prueba y valida que Hibernate (ddl-auto=validate)
+  # calce con el esquema resultante. Aparte de `test` para no depender de la descarga de la imagen Oracle.
+  migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SVC: requests
+      OWNER: BD_REQUESTS
+      APP_USER: BD_REQUESTS_APP
+      DB_URL: jdbc:oracle:thin:@//localhost:1521/FREEPDB1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Oracle de prueba con duenyo y usuario de aplicacion
+        run: |
+          docker run -d --name oracle -p 1521:1521 -e ORACLE_PASSWORD=ci-sys-only \
+            -v "$PWD/db/ci:/container-entrypoint-initdb.d:ro" gvenzl/oracle-free:23-slim-faststart
+          for i in $(seq 1 120); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' oracle)" = healthy ] && exit 0
+            sleep 5
+          done
+          docker logs oracle | tail -30
+          exit 1
+      - name: Aplica las migraciones
+        run: |
+          docker run --rm --network host -v "$PWD/src/main/resources/db/migration:/flyway/sql:ro" flyway/flyway:11 \
+            -url="$DB_URL" -user="$OWNER" -password=ci-owner-only "-placeholders.app_user=$APP_USER" migrate
+      - name: Historial de migraciones aplicadas
+        run: |
+          docker run --rm --network host -v "$PWD/src/main/resources/db/migration:/flyway/sql:ro" flyway/flyway:11 \
+            -url="$DB_URL" -user="$OWNER" -password=ci-owner-only "-placeholders.app_user=$APP_USER" info
+      - name: Hibernate valida las entidades contra el esquema migrado
+        env:
+          ORACLE_IT_URL: ${{ env.DB_URL }}
+          ORACLE_IT_USER: ${{ env.APP_USER }}
+          ORACLE_IT_PASSWORD: ci-app-only
+          ORACLE_IT_SCHEMA: ${{ env.OWNER }}
+        run: |
+          chmod +x ./mvnw
+          ./mvnw -B -q test -Dtest=OracleSchemaValidationTest -Dsurefire.failIfNoSpecifiedTests=false
