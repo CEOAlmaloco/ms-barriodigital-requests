@@ -9,15 +9,17 @@ import cl.duoc.barriodigital.requests.adapter.out.messaging.OutboxCleanup;
 import cl.duoc.barriodigital.requests.adapter.out.messaging.OutboxHealthIndicator;
 import cl.duoc.barriodigital.requests.adapter.out.messaging.OutboxRelay;
 import cl.duoc.barriodigital.requests.adapter.out.persistence.OutboxEventRepository;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -37,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@AutoConfigureTestRestTemplate
 @SpringBootTest(classes = {RequestsH2Application.class, KafkaConfig.class, SchedulingConfig.class, OutboxRelay.class,
         OutboxCleanup.class, OutboxHealthIndicator.class},
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -54,7 +57,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RequestsStartsWithoutKafkaTest {
 
     private static final String REQ = "eeeeeeee-0000-4000-8000-000000000005";
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = JsonMapper.builder().build();
 
     @Autowired TestRestTemplate http;
     @Autowired OutboxEventRepository outbox;
@@ -104,6 +107,10 @@ class RequestsStartsWithoutKafkaTest {
         assertEquals("UP", component.get("status").asText());
         assertEquals(1, component.at("/details/pendientes").asLong());
         assertTrue(component.at("/details/antiguedadMasViejoSegundos").isIntegralNumber());
+        for (String probe : new String[] {"liveness", "readiness"}) {
+            ResponseEntity<String> response = http.getForEntity("/actuator/health/" + probe, String.class);
+            assertEquals(HttpStatus.OK, response.getStatusCode(), probe + ": " + response.getBody());
+        }
 
         assertEquals(HttpStatus.OK,
                 http.getForEntity("/api/requests/meta/transitions", String.class).getStatusCode());

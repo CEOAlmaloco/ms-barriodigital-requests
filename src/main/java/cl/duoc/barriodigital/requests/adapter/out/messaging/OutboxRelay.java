@@ -3,9 +3,9 @@ package cl.duoc.barriodigital.requests.adapter.out.messaging;
 import cl.duoc.barriodigital.requests.infrastructure.config.KafkaNamesProperties;
 import cl.duoc.barriodigital.requests.domain.OutboxEvent;
 import cl.duoc.barriodigital.requests.adapter.out.persistence.OutboxEventRepository;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -158,7 +158,7 @@ public class OutboxRelay {
             }
             ObjectNode envelope = DomainEventRecorder.JSON.createObjectNode();
             boolean placed = false;
-            for (Iterator<Map.Entry<String, JsonNode>> it = source.fields(); it.hasNext(); ) {
+            for (Iterator<Map.Entry<String, JsonNode>> it = source.properties().iterator(); it.hasNext(); ) {
                 Map.Entry<String, JsonNode> field = it.next();
                 if ("sequence".equals(field.getKey())) {
                     continue;
@@ -173,7 +173,7 @@ public class OutboxRelay {
                 envelope.put("sequence", sequence);
             }
             return DomainEventRecorder.JSON.writeValueAsString(envelope);
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             throw new IllegalStateException("El payload del outbox no es JSON valido", ex);
         }
     }

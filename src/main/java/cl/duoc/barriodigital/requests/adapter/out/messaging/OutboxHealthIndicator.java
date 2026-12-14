@@ -1,8 +1,8 @@
 package cl.duoc.barriodigital.requests.adapter.out.messaging;
 
 import cl.duoc.barriodigital.requests.adapter.out.persistence.OutboxEventRepository;
-import org.springframework.boot.actuate.health.Health;
-import org.springframework.boot.actuate.health.HealthIndicator;
+import org.springframework.boot.health.contributor.Health;
+import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;

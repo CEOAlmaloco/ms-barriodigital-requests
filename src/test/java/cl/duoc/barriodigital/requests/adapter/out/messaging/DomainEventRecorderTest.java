@@ -8,8 +8,9 @@ import cl.duoc.barriodigital.requests.domain.OutboxEvent;
 import cl.duoc.barriodigital.requests.domain.RequestActivity;
 import cl.duoc.barriodigital.requests.domain.RequestStatus;
 import cl.duoc.barriodigital.requests.adapter.out.persistence.OutboxEventRepository;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
@@ -42,7 +43,7 @@ class DomainEventRecorderTest {
     private static final String REQUEST_ID = "7b6e1d44-2a18-4c90-9f01-88aa11bb22cc";
     private static final Instant AT = Instant.parse("2026-11-10T13:05:12.481Z");
     private static final UUID TRACE = UUID.fromString("c3a91e22-0d44-4f6b-8a17-55e2b0c4d901");
-    private static final ObjectMapper READER = new ObjectMapper();
+    private static final ObjectMapper READER = JsonMapper.builder().build();
 
     private final OutboxEventRepository outbox = mock(OutboxEventRepository.class);
     private final DomainEventRecorder recorder = new DomainEventRecorder(outbox,
@@ -290,7 +291,7 @@ class DomainEventRecorderTest {
     private static JsonNode envelope(OutboxEvent saved, String type) throws Exception {
         JsonNode json = READER.readTree(saved.getPayload());
         List<String> fields = new ArrayList<>();
-        json.fieldNames().forEachRemaining(fields::add);
+        json.propertyNames().iterator().forEachRemaining(fields::add);
         assertEquals(List.of("eventId", "eventType", "schemaVersion", "occurredAt", "producer", "traceId", "actor",
                 "payload"), fields, "sobre sin sequence ni sourceIp");
         assertEquals(saved.getEventId(), json.get("eventId").asText());

@@ -19,17 +19,18 @@ import cl.duoc.barriodigital.requests.adapter.in.web.CallerContext;
 import cl.duoc.barriodigital.requests.adapter.in.web.dto.ActividadView;
 import cl.duoc.barriodigital.requests.adapter.in.web.dto.ActividadView.EventoView;
 import cl.duoc.barriodigital.requests.adapter.in.web.dto.CreateRequestDto;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -81,7 +82,7 @@ class CitizenCommentH2Test {
     private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 1, 2, 3};
     private static final ImageAttachmentSanitizer.SanitizedImage IMAGE =
             new ImageAttachmentSanitizer.SanitizedImage(PNG, "image/png", "evidencia.png");
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = JsonMapper.builder().build();
 
     @Autowired RequestService requests;
     @Autowired RequestActivityService activityService;
@@ -92,7 +93,7 @@ class CitizenCommentH2Test {
     @Autowired OutboxEventRepository outbox;
     @Autowired PlatformTransactionManager transactions;
     @Autowired JdbcTemplate jdbc;
-    @MockBean EventPublisher publisher;
+    @MockitoBean EventPublisher publisher;
 
     @BeforeEach
     void clean() {
@@ -364,7 +365,7 @@ class CitizenCommentH2Test {
 
     private static List<String> fieldNames(JsonNode node) {
         List<String> names = new ArrayList<>();
-        node.fieldNames().forEachRemaining(names::add);
+        node.propertyNames().iterator().forEachRemaining(names::add);
         return names;
     }
 

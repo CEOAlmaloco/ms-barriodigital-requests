@@ -16,7 +16,8 @@ import cl.duoc.barriodigital.requests.adapter.in.web.CallerContext;
 import cl.duoc.barriodigital.requests.adapter.in.web.RequestsErrorCode;
 import cl.duoc.barriodigital.requests.adapter.in.web.RequestsException;
 import cl.duoc.barriodigital.requests.adapter.in.web.dto.CreateRequestDto;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.AfterEach;
@@ -242,7 +243,7 @@ class RequestServiceTest {
         TransactionSynchronizationManager.getSynchronizations().forEach(sync -> sync.afterCommit());
         ArgumentCaptor<Object> payload = ArgumentCaptor.forClass(Object.class);
         verify(publisher).publish(eq("email.rejected"), eq(stored.getId()), payload.capture(), any(UUID.class));
-        String json = new ObjectMapper().writeValueAsString(payload.getValue());
+        String json = JsonMapper.builder().build().writeValueAsString(payload.getValue());
         assertTrue(json.contains("\"rejectionReason\":\"Duplicado\""), json);
         assertTrue(!json.contains("interventionReason") && !json.contains("OIRS"), json);
     }

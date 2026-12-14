@@ -6,8 +6,9 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.AppenderBase;
 import cl.duoc.barriodigital.requests.domain.OutboxEvent;
 import cl.duoc.barriodigital.requests.adapter.out.persistence.OutboxEventRepository;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.apache.kafka.common.KafkaException;
 import org.apache.kafka.common.errors.TimeoutException;
 import org.junit.jupiter.api.AfterEach;
@@ -46,7 +47,7 @@ class OutboxRelayTest {
     private static final String TOPIC = "requests.events";
     private static final String REQ_A = "11111111-1111-1111-1111-111111111111";
     private static final String REQ_B = "22222222-2222-2222-2222-222222222222";
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = JsonMapper.builder().build();
 
     private final OutboxEventRepository outbox = mock(OutboxEventRepository.class);
     @SuppressWarnings("unchecked")
@@ -231,10 +232,10 @@ class OutboxRelayTest {
         assertEquals(1057, node.get("sequence").asLong());
         assertTrue(node.get("sequence").isIntegralNumber());
         List<String> fields = new ArrayList<>();
-        node.fieldNames().forEachRemaining(fields::add);
+        node.propertyNames().iterator().forEachRemaining(fields::add);
         assertEquals(List.of("eventId", "eventType", "schemaVersion", "occurredAt", "producer", "traceId",
                 "sequence", "actor", "payload"), fields);
-        ((com.fasterxml.jackson.databind.node.ObjectNode) node).remove("sequence");
+        ((tools.jackson.databind.node.ObjectNode) node).remove("sequence");
         assertEquals(original, node);
         assertTrue(published.contains("\"latitude\":-33.4372561,\"longitude\":-70.6506489"), published);
         assertTrue(published.contains("\"rejectionReason\":null"), published);

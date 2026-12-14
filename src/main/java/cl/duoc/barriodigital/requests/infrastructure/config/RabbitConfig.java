@@ -4,7 +4,7 @@ import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.ExchangeBuilder;
 import org.springframework.amqp.core.TopicExchange;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
+import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -49,8 +49,8 @@ public class RabbitConfig {
 
     /** Convierte el evento Java a JSON antes de publicarlo. */
     @Bean
-    Jackson2JsonMessageConverter jackson2JsonMessageConverter(com.fasterxml.jackson.databind.ObjectMapper mapper) {
-        return new Jackson2JsonMessageConverter(mapper);
+    JacksonJsonMessageConverter jacksonJsonMessageConverter(tools.jackson.databind.json.JsonMapper mapper) {
+        return new JacksonJsonMessageConverter(mapper);
     }
 
     /**
@@ -60,7 +60,7 @@ public class RabbitConfig {
     @Bean
     RabbitTemplate rabbitTemplate(
             org.springframework.amqp.rabbit.connection.ConnectionFactory connectionFactory,
-            Jackson2JsonMessageConverter converter) {
+            JacksonJsonMessageConverter converter) {
         RabbitTemplate template = new RabbitTemplate(connectionFactory);
         template.setMessageConverter(converter);
         template.setMandatory(true);

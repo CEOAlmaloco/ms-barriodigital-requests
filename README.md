@@ -623,8 +623,9 @@ request.timeout.ms`.
 
 **Limpieza:** a las 03:30 de `America/Santiago` borra los publicados hace más de 7 días. Los pendientes no se borran.
 
-**Health:** `/actuator/health` incluye `outbox` con `pendientes` y `antiguedadMasViejoSegundos`, sin cambiar el `UP`.
-`show-details` pasa a `always`; el 8081 no es público.
+**Health:** `/actuator/health/outbox-detalle` muestra `outbox` con `pendientes` y `antiguedadMasViejoSegundos`, sin cambiar el `UP`.
+`/actuator/health` queda solo con el estado (`show-details: never`); el detalle de la base no se publica.
+`/actuator/health/liveness` y `/actuator/health/readiness` están habilitados; readiness incluye `db`.
 
 **Límites conocidos**
 
