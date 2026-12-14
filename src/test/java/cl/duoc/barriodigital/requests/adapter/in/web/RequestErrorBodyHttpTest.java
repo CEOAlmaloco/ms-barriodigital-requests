@@ -5,12 +5,13 @@ import cl.duoc.barriodigital.requests.domain.MunicipalRequest;
 import cl.duoc.barriodigital.requests.domain.RequestStatus;
 import cl.duoc.barriodigital.requests.integration.RequestsH2Application;
 import cl.duoc.barriodigital.requests.adapter.out.persistence.MunicipalRequestRepository;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpEntity;
@@ -33,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Cuerpo de error que reciben el BFF y el frontend, sobre HTTP real. Los mensajes, status, error y path son los que
  * devolvía Spring Boot antes de EP3-67, registrados con el código anterior: el único campo nuevo es code.
  */
+@AutoConfigureTestRestTemplate
 @SpringBootTest(classes = RequestErrorBodyHttpTest.Application.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.datasource.url=jdbc:h2:mem:error-body-http;DB_CLOSE_DELAY=-1")
@@ -162,8 +164,8 @@ class RequestErrorBodyHttpTest {
         assertEquals(HttpStatus.valueOf(c.status()).getReasonPhrase(), body.get("error").asText(), label);
         assertEquals(c.message(), body.get("message").asText(), label);
         assertEquals(c.path(), body.get("path").asText(), label);
-        // Mismo formato que escribía Spring Boot, por ejemplo 2026-11-15T03:04:55.136+00:00.
-        assertTrue(body.get("timestamp").asText().matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}\\+00:00"),
+        // ISO-8601 en UTC. Boot 3 escribía +00:00 (2026-11-15T03:04:55.136+00:00); Jackson 3 escribe Z.
+        assertTrue(body.get("timestamp").asText().matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}(Z|\\+00:00)"),
                 label);
         if (c.code() != null) {
             assertEquals(c.code(), body.get("code").asText(), label);
@@ -172,7 +174,7 @@ class RequestErrorBodyHttpTest {
 
     private static Set<String> fields(JsonNode body) {
         Set<String> names = new HashSet<>();
-        body.fieldNames().forEachRemaining(names::add);
+        body.propertyNames().iterator().forEachRemaining(names::add);
         return names;
     }
 

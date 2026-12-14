@@ -12,8 +12,8 @@ import cl.duoc.barriodigital.requests.application.usecase.NotificationPreference
 import cl.duoc.barriodigital.requests.application.usecase.StaffMemberService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -37,25 +37,25 @@ class RequestControllerStatusTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private RequestService requestService;
 
-    @MockBean
+    @MockitoBean
     private RequestCreationOrchestrationService creation;
 
-    @MockBean
+    @MockitoBean
     private RequestActivityService activityService;
 
-    @MockBean
+    @MockitoBean
     private ImageAttachmentSanitizer imageSanitizer;
 
-    @MockBean
+    @MockitoBean
     private StaffMemberService staffMembers;
 
-    @MockBean
+    @MockitoBean
     private RequestAssignmentService assignment;
 
-    @MockBean
+    @MockitoBean
     private NotificationPreferenceService notificationPreferences;
 
     @Test

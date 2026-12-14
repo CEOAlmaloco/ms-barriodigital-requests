@@ -1,6 +1,6 @@
 package cl.duoc.barriodigital.requests.infrastructure.config;
 
-import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
+import org.springframework.boot.kafka.autoconfigure.KafkaProperties;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.env.YamlPropertySourceLoader;
 import org.springframework.core.env.PropertySource;
@@ -35,6 +35,6 @@ public final class MainKafkaProperties {
     }
 
     public static Map<String, Object> producer() {
-        return kafka().buildProducerProperties(null);
+        return kafka().buildProducerProperties();
     }
 }

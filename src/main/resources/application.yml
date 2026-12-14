@@ -112,8 +112,16 @@ management:
         include: health,info
   endpoint:
     health:
-      # Sin Spring Security, when_authorized ocultaba los detalles del outbox. El 8081 no es público.
-      show-details: always
+      # El health público solo muestra el estado. El detalle del outbox va en /actuator/health/outbox-detalle.
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+        outbox-detalle:
+          include: outbox
+          show-details: always
   health:
     db:
       enabled: true

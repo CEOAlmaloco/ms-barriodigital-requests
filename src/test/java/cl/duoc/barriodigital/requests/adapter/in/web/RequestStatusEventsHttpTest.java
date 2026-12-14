@@ -15,7 +15,7 @@ import cl.duoc.barriodigital.requests.adapter.out.persistence.RequestAttachmentR
 import cl.duoc.barriodigital.requests.application.usecase.ImageAttachmentSanitizer;
 import cl.duoc.barriodigital.requests.application.usecase.RequestCreationOrchestrationService;
 import cl.duoc.barriodigital.requests.adapter.in.web.dto.CreateRequestDto;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.Filter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,12 +27,13 @@ import org.springframework.amqp.AmqpConnectException;
 import org.springframework.amqp.core.MessagePostProcessor;
 import org.springframework.amqp.rabbit.connection.CorrelationData;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
+import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -68,6 +69,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 /** HTTP real, JPA/H2 real y ejecutor de producción; el transporte Rabbit se simula. */
+@AutoConfigureTestRestTemplate
 @SpringBootTest(classes = RequestStatusEventsHttpTest.Application.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.datasource.url=jdbc:h2:mem:ep222-http;DB_CLOSE_DELAY=-1")
@@ -80,9 +82,9 @@ class RequestStatusEventsHttpTest {
     @Autowired RequestCreationOrchestrationService creation;
     @Autowired PlatformTransactionManager transactions;
     @Autowired ObjectMapper mapper;
-    @Autowired Jackson2JsonMessageConverter converter;
+    @Autowired JacksonJsonMessageConverter converter;
     @Autowired @Qualifier("eventPublisherExecutor") java.util.concurrent.Executor executor;
-    @MockBean RabbitTemplate template;
+    @MockitoBean RabbitTemplate template;
 
     private final ConcurrentLinkedQueue<String> logs = new ConcurrentLinkedQueue<>();
     private AppenderBase<ILoggingEvent> appender;

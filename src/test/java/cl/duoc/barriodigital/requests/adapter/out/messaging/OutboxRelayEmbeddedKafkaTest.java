@@ -3,8 +3,9 @@ package cl.duoc.barriodigital.requests.adapter.out.messaging;
 import cl.duoc.barriodigital.requests.infrastructure.config.MainKafkaProperties;
 import cl.duoc.barriodigital.requests.domain.OutboxEvent;
 import cl.duoc.barriodigital.requests.adapter.out.persistence.OutboxEventRepository;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
@@ -39,7 +40,7 @@ import static org.mockito.Mockito.when;
 class OutboxRelayEmbeddedKafkaTest {
 
     static final String TOPIC = "requests.events";
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = JsonMapper.builder().build();
     private static final List<String> REQUESTS = List.of(
             "aaaaaaaa-1111-4000-8000-000000000001",
             "bbbbbbbb-2222-4000-8000-000000000002",

@@ -6,7 +6,7 @@ import org.apache.kafka.common.serialization.StringSerializer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
+import org.springframework.boot.kafka.autoconfigure.KafkaProperties;
 import org.springframework.boot.context.properties.bind.Binder;
 
 import java.time.Duration;
@@ -24,7 +24,7 @@ class KafkaConfigTest {
     @Test
     void elApplicationYmlDeMainCumpleElContrato() {
         KafkaProperties kafka = MainKafkaProperties.kafka();
-        Map<String, Object> producer = kafka.buildProducerProperties(null);
+        Map<String, Object> producer = kafka.buildProducerProperties();
 
         assertEquals("all", String.valueOf(producer.get(ProducerConfig.ACKS_CONFIG)));
         assertEquals("true", String.valueOf(producer.get(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG)));
@@ -46,7 +46,9 @@ class KafkaConfigTest {
         assertEquals(1000, binder.bind("barriodigital.outbox.relay-delay-ms", Integer.class).get());
         assertTrue(binder.bind("barriodigital.outbox.scheduling.enabled", Boolean.class).get());
         assertEquals(2, binder.bind("spring.task.scheduling.pool.size", Integer.class).get());
-        assertEquals("always", binder.bind("management.endpoint.health.show-details", String.class).get());
+        assertEquals("never", binder.bind("management.endpoint.health.show-details", String.class).get());
+        assertTrue(binder.bind("management.endpoint.health.probes.enabled", Boolean.class).get());
+        assertEquals("always", binder.bind("management.endpoint.health.group.outbox-detalle.show-details", String.class).get());
     }
 
     @Test

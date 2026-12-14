@@ -13,8 +13,8 @@ import cl.duoc.barriodigital.requests.adapter.in.web.dto.CreateRequestDto;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.http.MediaType;
@@ -40,25 +40,25 @@ class RequestControllerCreateTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private RequestService requestService;
 
-    @MockBean
+    @MockitoBean
     private RequestCreationOrchestrationService creation;
 
-    @MockBean
+    @MockitoBean
     private RequestActivityService activityService;
 
-    @MockBean
+    @MockitoBean
     private ImageAttachmentSanitizer imageSanitizer;
 
-    @MockBean
+    @MockitoBean
     private StaffMemberService staffMembers;
 
-    @MockBean
+    @MockitoBean
     private RequestAssignmentService assignment;
 
-    @MockBean
+    @MockitoBean
     private NotificationPreferenceService notificationPreferences;
 
     @Test

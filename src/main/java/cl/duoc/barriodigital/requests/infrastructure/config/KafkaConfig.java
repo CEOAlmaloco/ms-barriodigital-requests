@@ -3,7 +3,7 @@ package cl.duoc.barriodigital.requests.infrastructure.config;
 import cl.duoc.barriodigital.requests.adapter.out.messaging.OutboxRelay;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.springframework.beans.factory.InitializingBean;
-import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
+import org.springframework.boot.kafka.autoconfigure.KafkaProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,7 +26,7 @@ public class KafkaConfig {
 
     @Bean
     InitializingBean kafkaProducerLimitsCheck(KafkaProperties kafka) {
-        return () -> checkProducerLimits(kafka.buildProducerProperties(null), OutboxRelay.ACK_TIMEOUT);
+        return () -> checkProducerLimits(kafka.buildProducerProperties(), OutboxRelay.ACK_TIMEOUT);
     }
 
     /** Los límites del productor deben caber en la espera del relay; si no, el servicio no arranca. */

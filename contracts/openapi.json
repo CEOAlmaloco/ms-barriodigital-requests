@@ -127,7 +127,7 @@
         "tags" : [ "request-controller" ]
       },
       "post" : {
-        "operationId" : "createWithAttachment_1",
+        "operationId" : "createWithAttachment",
         "parameters" : [ {
           "in" : "header",
           "name" : "X-User-Id",
@@ -765,7 +765,7 @@
     },
     "/api/requests/{id}/comments" : {
       "post" : {
-        "operationId" : "commentWithAttachment_1",
+        "operationId" : "commentWithAttachment",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1180,9 +1180,9 @@
             "type" : "string"
           },
           "reason" : {
+            "type" : "string",
             "maxLength" : 500,
-            "minLength" : 0,
-            "type" : "string"
+            "minLength" : 0
           }
         }
       },
@@ -1201,14 +1201,14 @@
         "type" : "object",
         "properties" : {
           "interventionReason" : {
+            "type" : "string",
             "maxLength" : 500,
-            "minLength" : 0,
-            "type" : "string"
+            "minLength" : 0
           },
           "rejectionReason" : {
+            "type" : "string",
             "maxLength" : 500,
-            "minLength" : 0,
-            "type" : "string"
+            "minLength" : 0
           },
           "status" : {
             "type" : "string"
@@ -1244,48 +1244,48 @@
         }
       },
       "CreateRequestDto" : {
-        "required" : [ "address", "description", "procedureType" ],
         "type" : "object",
         "properties" : {
           "address" : {
+            "type" : "string",
             "maxLength" : 300,
-            "minLength" : 0,
-            "type" : "string"
+            "minLength" : 0
           },
           "description" : {
+            "type" : "string",
             "maxLength" : 2000,
-            "minLength" : 0,
-            "type" : "string"
+            "minLength" : 0
           },
           "latitude" : {
             "type" : "number",
             "format" : "double"
           },
           "locationPrecision" : {
+            "type" : "string",
             "maxLength" : 20,
-            "minLength" : 0,
-            "type" : "string"
+            "minLength" : 0
           },
           "locationReference" : {
+            "type" : "string",
             "maxLength" : 200,
-            "minLength" : 0,
-            "type" : "string"
+            "minLength" : 0
           },
           "longitude" : {
             "type" : "number",
             "format" : "double"
           },
           "procedureType" : {
+            "type" : "string",
             "maxLength" : 100,
-            "minLength" : 0,
-            "type" : "string"
+            "minLength" : 0
           },
           "sector" : {
+            "type" : "string",
             "maxLength" : 40,
-            "minLength" : 0,
-            "type" : "string"
+            "minLength" : 0
           }
-        }
+        },
+        "required" : [ "address", "description", "procedureType" ]
       },
       "DuplicateCandidateView" : {
         "type" : "object",
@@ -1423,13 +1423,13 @@
         }
       },
       "NotificationPreferenceDto" : {
-        "required" : [ "emailEnabled" ],
         "type" : "object",
         "properties" : {
           "emailEnabled" : {
             "type" : "boolean"
           }
-        }
+        },
+        "required" : [ "emailEnabled" ]
       },
       "PageViewRequestView" : {
         "type" : "object",
@@ -1459,24 +1459,23 @@
         }
       },
       "RateRequestDto" : {
-        "required" : [ "score" ],
         "type" : "object",
         "properties" : {
           "comment" : {
+            "type" : "string",
             "maxLength" : 500,
-            "minLength" : 0,
-            "type" : "string"
+            "minLength" : 0
           },
           "score" : {
-            "maximum" : 5,
-            "minimum" : 1,
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1
           }
-        }
+        },
+        "required" : [ "score" ]
       },
       "RegisterGestionDto" : {
-        "required" : [ "channel", "result" ],
         "type" : "object",
         "properties" : {
           "channel" : {
@@ -1484,24 +1483,25 @@
             "enum" : [ "LLAMADA", "CORREO", "VISITA", "MENSAJE" ]
           },
           "interventionReason" : {
+            "type" : "string",
             "maxLength" : 500,
-            "minLength" : 0,
-            "type" : "string"
+            "minLength" : 0
           },
           "nextAttemptAt" : {
             "type" : "string",
             "format" : "date-time"
           },
           "note" : {
+            "type" : "string",
             "maxLength" : 500,
-            "minLength" : 0,
-            "type" : "string"
+            "minLength" : 0
           },
           "result" : {
             "type" : "string",
             "enum" : [ "CONTESTO", "NO_CONTESTA", "NUMERO_INCORRECTO", "BUZON", "CORREO", "CONFIRMADO", "VISITA_FALLIDA" ]
           }
-        }
+        },
+        "required" : [ "channel", "result" ]
       },
       "RequestView" : {
         "type" : "object",
