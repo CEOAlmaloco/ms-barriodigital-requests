@@ -72,7 +72,7 @@ El `<alias>` tiene que existir en el archivo `tnsnames.ora` del wallet (`*_low`,
 Si la conexión funciona, en el log aparece algo como: `Oracle OK: pool conectado (...)`.  
 También puedes revisar: `http://localhost:8081/actuator/health` (el componente `db` debe estar en UP).
 
-Al arrancar, Hibernate crea o actualiza la tabla `municipal_requests` (`ddl-auto: update`). El SQL de referencia está en `src/main/resources/db/schema.sql`.
+El esquema lo crean las migraciones Flyway (ver *Base de datos* abajo); Hibernate solo lo valida.
 
 ### Dónde va el wallet
 
@@ -88,6 +88,17 @@ Al arrancar, Hibernate crea o actualiza la tabla `municipal_requests` (`ddl-auto
 - `.env` (contraseñas)
 - Wallet (`*.p12`, `*.jks`, carpeta wallet)
 - `application-local.yml`
+
+## Base de datos: migraciones Flyway (EP3.5-06)
+
+- Esquema propio `BD_REQUESTS`: dueño `BD_REQUESTS` (solo migra) y usuario de aplicación `BD_REQUESTS_APP`. Los crea un ADMIN con `barriodigital-infra/db/create-users.sql`.
+- Los SQL versionados están en `src/main/resources/db/migration` (`V1__baseline.sql` y `R__grants.sql`). Hibernate corre con `ddl-auto: ${JPA_DDL_AUTO:validate}`: valida, no crea ni cambia tablas.
+- Cambio de esquema = nuevo `V<n>__descripcion.sql`; nunca se edita uno ya aplicado. Si se agrega una tabla, se agrega su `GRANT` en `R__grants.sql`.
+- `repair-assignee-names.sql` sigue siendo una reparación de datos puntual (no es una migración).
+- Aplicar: `barriodigital-infra/apps/secrets/migrate-db.sh` (lee los SQL del jar) o el contenedor `flyway/flyway` con `-placeholders.app_user=BD_REQUESTS_APP`. Un entorno nuevo queda listo solo con las migraciones.
+- Historial (conectado como dueño): `SELECT "installed_rank","version","description","success" FROM "flyway_schema_history" ORDER BY "installed_rank";`
+- `ORACLE_SCHEMA` (por defecto `BD_REQUESTS`) fija el esquema de la sesión (`ALTER SESSION SET CURRENT_SCHEMA`); `ORACLE_USER` es `BD_REQUESTS_APP`.
+- Requiere Oracle 23ai o superior. El job `migrations` de CI aplica las migraciones a un Oracle Free y corre `OracleSchemaValidationTest` (Hibernate `validate`); en local se omite sin `ORACLE_IT_URL`.
 
 ## Endpoints (persistidos en Oracle — EP1-14)
 
@@ -232,6 +243,8 @@ Reglas, errores y evento en el contrato EP3-64, `barriodigital-infra/docs/contra
 
 ### Antes de desplegar: `citizen-comment.sql`
 
+> **EP3.5-06:** este paso ya no se corre a mano: su resultado forma parte de `db/migration/V1__baseline.sql`. Se conserva como historia del diseño.
+
 Sin el script, el primer comentario falla con ORA-02290. Orden de despliegue:
 
 1. **Correr** `src/main/resources/db/citizen-comment.sql` una vez, con SQLcl, SQL*Plus o el worksheet de SQL
@@ -276,6 +289,8 @@ de RabbitMQ.
   año responde 500: es un límite por diseño.
 
 ### Trámites existentes
+
+> **EP3.5-06:** este paso ya no se corre a mano: su resultado forma parte de `db/migration/V1__baseline.sql`. Se conserva como historia del diseño.
 
 Una base que ya tiene trámites necesita, **una sola vez**, `src/main/resources/db/folio-existing-requests.sql`.
 `ddl-auto: update` no puede agregar el `NOT NULL` sobre filas existentes, por eso no basta con arrancar la versión
@@ -358,6 +373,8 @@ tiempo de asignación (`primeraAsignacionSegundos`) solo para staff.
 
 ### Bases existentes: `cancelado-status.sql`
 
+> **EP3.5-06:** este paso ya no se corre a mano: su resultado forma parte de `db/migration/V1__baseline.sql`. Se conserva como historia del diseño.
+
 `ddl-auto: update` no amplía los `CHECK` de `municipal_requests.status` ni de
 `request_activity.from_status` / `to_status` que Hibernate creó sin `CANCELADO`. Sin el script, el primer
 `POST /cancel` del titular falla en Oracle con ORA-02290. Corre **una vez**, antes de probar la cancelación:
@@ -366,6 +383,8 @@ tiempo de asignación (`primeraAsignacionSegundos`) solo para staff.
 2. **Correr** `src/main/resources/db/cancelado-status.sql` con SQLcl, SQL*Plus o el worksheet de SQL Developer.
 
 ### Bases existentes: `assignment-request-activity.sql`
+
+> **EP3.5-06:** este paso ya no se corre a mano: su resultado forma parte de `db/migration/V1__baseline.sql`. Se conserva como historia del diseño.
 
 `ddl-auto: update` agrega las columnas nuevas, pero no relaja el `NOT NULL` de `request_activity.actor_id` ni cambia
 el `CHECK` que Hibernate creó para `kind` con `CREADO`, `ESTADO` y `GESTION`. Sin el script, la primera toma falla en
@@ -455,6 +474,8 @@ del servidor puede retroceder. La columna no sale en la API ni en los eventos de
 
 ### Antes de desplegar: `activity-sequence.sql`
 
+> **EP3.5-06:** este paso ya no se corre a mano: su resultado forma parte de `db/migration/V1__baseline.sql`. Se conserva como historia del diseño.
+
 Toda base que ya tiene `request_activity` lo necesita una vez, **sin escrituras concurrentes**:
 
 1. **Detener requests.** Ningún insert puede ocurrir mientras el script numera las filas y crea la secuencia.
@@ -465,8 +486,7 @@ Toda base que ya tiene `request_activity` lo necesita una vez, **sin escrituras 
    `sin_secuencia` en 0.
 4. **Desplegar y levantar requests.**
 
-Una base nueva creada con `db/schema.sql` ya trae la secuencia y la columna. Si fue Hibernate quien creó la tabla, la
-columna queda sin valor automático y el primer insert falla con ORA-01400: detener requests y correr el script.
+El esquema nuevo ya trae la secuencia y la columna desde `V1__baseline.sql`.
 
 En los tests, `src/test/resources/db/h2-activity-sequence.sql` agrega la secuencia y la UNIQUE en H2, sin `ORDER`.
 
@@ -584,6 +604,8 @@ EP3-32 (sección siguiente).
   es exactamente el `occurred_at` de la marca.
 
 ### Antes de desplegar: `outbox-events.sql`
+
+> **EP3.5-06:** este paso ya no se corre a mano: su resultado forma parte de `db/migration/V1__baseline.sql`. Se conserva como historia del diseño.
 
 `ddl-auto: update` no sabe crear `event_sequence` como identity con `ORDER`. Si Hibernate crea la tabla primero, la
 crea sin identity y la primera alta falla con ORA-01400. Por eso, **una vez y antes del primer arranque con
@@ -752,3 +774,7 @@ registrados desde los workers. Esta comprobación no valida Oracle ni el desplie
 ## Qué sigue
 
 - Recuperación durable de los comandos de RabbitMQ: el outbox de EP3-31 cubre solo los eventos de Kafka.
+
+## Identidad firmada entre servicios (EP3.5-07)
+
+Todo, salvo `/actuator/health`, exige `Authorization: Bearer` emitido por el BFF con audiencia `:` (`ServiceIdentityFilter`). Sin token válido responde 401 y no se lee ningún `X-User-*`; con token válido esos headers salen del claim, no de la red. Un token emitido para otro servicio no sirve. Las claves se leen de `BFF_JWKS_URL` (por defecto `http://bff:8080/internal/jwks.json`) y se refrescan al ver un `kid` nuevo, así una rotación no corta el servicio. Solo local: `EDGE_IDENTITY_REQUIRED=false`.

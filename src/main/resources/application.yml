@@ -23,14 +23,14 @@ spring:
       pool-name: barriodigital-requests-oracle
       maximum-pool-size: 5
       minimum-idle: 1
+      connection-init-sql: ALTER SESSION SET CURRENT_SCHEMA=${ORACLE_SCHEMA:BD_REQUESTS}
       connection-timeout: 30000
       data-source-properties:
         oracle.net.tns_admin: ${ORACLE_WALLET_DIR}
   jpa:
     open-in-view: false
     hibernate:
-      # Crea/actualiza municipal_requests en Oracle (EP1-14). Ver también db/schema.sql.
-      ddl-auto: update
+      ddl-auto: ${JPA_DDL_AUTO:validate}
     show-sql: false
     properties:
       hibernate:
