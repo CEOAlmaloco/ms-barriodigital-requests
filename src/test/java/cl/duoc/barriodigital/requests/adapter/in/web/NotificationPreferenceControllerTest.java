@@ -11,8 +11,8 @@ import cl.duoc.barriodigital.requests.application.usecase.RequestService;
 import cl.duoc.barriodigital.requests.application.usecase.StaffMemberService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -35,13 +35,13 @@ class NotificationPreferenceControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean private RequestService requestService;
-    @MockBean private RequestCreationOrchestrationService creation;
-    @MockBean private RequestActivityService activityService;
-    @MockBean private ImageAttachmentSanitizer imageSanitizer;
-    @MockBean private StaffMemberService staffMembers;
-    @MockBean private RequestAssignmentService assignment;
-    @MockBean private NotificationPreferenceService notificationPreferences;
+    @MockitoBean private RequestService requestService;
+    @MockitoBean private RequestCreationOrchestrationService creation;
+    @MockitoBean private RequestActivityService activityService;
+    @MockitoBean private ImageAttachmentSanitizer imageSanitizer;
+    @MockitoBean private StaffMemberService staffMembers;
+    @MockitoBean private RequestAssignmentService assignment;
+    @MockitoBean private NotificationPreferenceService notificationPreferences;
 
     @Test
     void getDevuelvePreferencia() throws Exception {

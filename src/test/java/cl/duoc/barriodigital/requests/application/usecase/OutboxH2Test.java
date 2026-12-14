@@ -18,15 +18,16 @@ import cl.duoc.barriodigital.requests.adapter.in.web.CallerContext;
 import cl.duoc.barriodigital.requests.adapter.in.web.dto.AssignRequestDto;
 import cl.duoc.barriodigital.requests.adapter.in.web.dto.CreateRequestDto;
 import cl.duoc.barriodigital.requests.adapter.in.web.dto.RegisterGestionDto;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
@@ -69,7 +70,7 @@ class OutboxH2Test {
             new CallerContext("oid-vecino", "Vecino", "Vecino%20Test", "vecino@example.com", "Bache%20en%20calle", "5");
     private static final CallerContext ANA = new CallerContext("oid-ana", "Funcionario", "Ana");
     private static final CallerContext ADMIN = new CallerContext("oid-admin", "Admin", "Admin");
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = JsonMapper.builder().build();
 
     @Autowired RequestService requests;
     @Autowired RequestActivityService activityService;
@@ -82,7 +83,7 @@ class OutboxH2Test {
     @Autowired OutboxEventRepository outbox;
     @Autowired PlatformTransactionManager transactions;
     @Autowired JdbcTemplate jdbc;
-    @MockBean EventPublisher publisher;
+    @MockitoBean EventPublisher publisher;
 
     @BeforeEach
     void clean() {

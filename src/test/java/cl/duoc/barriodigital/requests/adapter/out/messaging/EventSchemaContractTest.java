@@ -8,15 +8,16 @@ import cl.duoc.barriodigital.requests.domain.MunicipalRequest;
 import cl.duoc.barriodigital.requests.domain.OutboxEvent;
 import cl.duoc.barriodigital.requests.domain.RequestActivity;
 import cl.duoc.barriodigital.requests.domain.RequestStatus;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.networknt.schema.JsonSchema;
-import com.networknt.schema.JsonSchemaFactory;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
+import com.networknt.schema.Schema;
+import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SchemaLocation;
-import com.networknt.schema.SchemaValidatorsConfig;
-import com.networknt.schema.SpecVersion;
-import com.networknt.schema.ValidationMessage;
+import com.networknt.schema.SchemaRegistryConfig;
+import com.networknt.schema.SpecificationVersion;
+import com.networknt.schema.Error;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -55,11 +56,11 @@ class EventSchemaContractTest {
     private static final String REQUEST_ID = "7b6e1d44-2a18-4c90-9f01-88aa11bb22cc";
     private static final Instant AT = Instant.parse("2026-11-10T13:05:12.481Z");
     private static final UUID TRACE = UUID.fromString("c3a91e22-0d44-4f6b-8a17-55e2b0c4d901");
-    private static final ObjectMapper JSON = new ObjectMapper();
-    private static final JsonSchemaFactory FACTORY = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012);
-    private static final SchemaValidatorsConfig CONFIG = SchemaValidatorsConfig.builder()
+    private static final ObjectMapper JSON = JsonMapper.builder().build();
+    private static final SchemaRegistryConfig CONFIG = SchemaRegistryConfig.builder()
             .formatAssertionsEnabled(true)
             .build();
+    private static final SchemaRegistry FACTORY = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12, b -> b.schemaRegistryConfig(CONFIG).schemas(EventSchemaContractTest::readSchema));
 
     private final OutboxEventRepository outbox = mock(OutboxEventRepository.class);
     private final DomainEventRecorder recorder = new DomainEventRecorder(outbox,
@@ -73,9 +74,9 @@ class EventSchemaContractTest {
     @Test
     void cadaEventoQuePublicaElRelayCumpleSuEsquema() throws Exception {
         for (Map.Entry<String, List<JsonNode>> entry : published().entrySet()) {
-            JsonSchema schema = schema(entry.getKey());
+            Schema schema = schema(entry.getKey());
             for (JsonNode event : entry.getValue()) {
-                Set<ValidationMessage> errors = schema.validate(event);
+                List<Error> errors = schema.validate(event);
                 assertTrue(errors.isEmpty(), entry.getKey() + " no cumple su esquema: " + errors);
             }
         }
@@ -102,7 +103,7 @@ class EventSchemaContractTest {
     @Test
     void unCampoRenombradoUnNullEnUnCampoObligatorioOUnaSolaCoordenadaRompenElEsquema() throws Exception {
         ObjectNode created = (ObjectNode) published().get(DomainEventRecorder.REQUEST_CREATED).get(0);
-        JsonSchema schema = schema(DomainEventRecorder.REQUEST_CREATED);
+        Schema schema = schema(DomainEventRecorder.REQUEST_CREATED);
 
         ObjectNode renamed = created.deepCopy();
         ((ObjectNode) renamed.get("payload")).set("folioNumber", ((ObjectNode) renamed.get("payload")).remove("folio"));
@@ -163,9 +164,9 @@ class EventSchemaContractTest {
         return JSON.readTree(OutboxRelay.withSequence(saved.getPayload(), 41L));
     }
 
-    private static JsonSchema schema(String eventType) {
+    private static Schema schema(String eventType) {
         Path file = EVENTS.resolve(eventType + ".v" + DomainEventRecorder.SCHEMA_VERSION + ".schema.json");
-        return FACTORY.getSchema(SchemaLocation.of(file.toAbsolutePath().toUri().toString()), CONFIG);
+        return FACTORY.getSchema(SchemaLocation.of(file.toAbsolutePath().toUri().toString()));
     }
 
     private static String constant(Field field) {
@@ -185,5 +186,17 @@ class EventSchemaContractTest {
         request.placeLocation("ralco", null, -37.9946, -71.4962, LocationPrecision.EXACTO);
         request.snapshotSlaBusinessDays(5);
         return request;
+    }
+
+    /** Lee del disco los esquemas de contracts/events y los que referencian. */
+    private static String readSchema(String iri) {
+        if (!iri.startsWith("file:")) {
+            return null;
+        }
+        try {
+            return java.nio.file.Files.readString(java.nio.file.Path.of(java.net.URI.create(iri)));
+        } catch (java.io.IOException e) {
+            return null;
+        }
     }
 }

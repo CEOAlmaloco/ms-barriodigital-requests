@@ -8,10 +8,9 @@ import cl.duoc.barriodigital.requests.infrastructure.config.RabbitNamesPropertie
 import cl.duoc.barriodigital.requests.infrastructure.config.RabbitNamesProperties.Exchange;
 import cl.duoc.barriodigital.requests.infrastructure.config.RabbitNamesProperties.Queue;
 import cl.duoc.barriodigital.requests.infrastructure.config.RabbitNamesProperties.Routing;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -28,7 +27,7 @@ import org.springframework.amqp.core.ReturnedMessage;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.connection.CorrelationData;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
+import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 
 import java.net.ConnectException;
 import java.nio.charset.StandardCharsets;
@@ -59,9 +58,7 @@ import static org.mockito.Mockito.times;
 
 class EventPublisherTest {
 
-    private final ObjectMapper mapper = new ObjectMapper()
-            .registerModule(new JavaTimeModule())
-            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    private final JsonMapper mapper = JsonMapper.builder().disable(tools.jackson.databind.cfg.DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS).build();
 
     private final RabbitNamesProperties names = new RabbitNamesProperties(
             new Exchange("cmd.topic", "cmd.direct", "cmd.dead.dlx"),
@@ -90,7 +87,7 @@ class EventPublisherTest {
                 processor.capture(),
                 any(CorrelationData.class));
 
-        Message message = new Jackson2JsonMessageConverter(mapper)
+        Message message = new JacksonJsonMessageConverter(mapper)
                 .toMessage(body.getValue(), new MessageProperties());
         message = processor.getValue().postProcessMessage(message);
         JsonNode json = mapper.readTree(message.getBody());
@@ -242,7 +239,7 @@ class EventPublisherTest {
             throw new AmqpConnectException(new ConnectException("broker inalcanzable"));
         });
         RabbitTemplate template = new RabbitTemplate(factory);
-        template.setMessageConverter(new Jackson2JsonMessageConverter(mapper));
+        template.setMessageConverter(new JacksonJsonMessageConverter(mapper));
         ExecutorService executor = Executors.newSingleThreadExecutor(runnable -> {
             Thread thread = new Thread(runnable, "event-publisher-test");
             thread.setDaemon(true);
